@@ -1,0 +1,1 @@
+Aero is a self-hosted file storage service. Upload, browse and view your documents, images, while everything stays on a server you control. No third-party accounts, no scanning, no one else's terms of service.
