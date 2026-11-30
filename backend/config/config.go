@@ -18,7 +18,8 @@ var App Config
 
 func Load() {
 	if err := godotenv.Load(); err != nil {
-		log.Println("No .env file found, relying on system environment variables")
+		wd, _ := os.Getwd()
+		log.Printf("godotenv: %v (cwd: %s)", err, wd)
 	}
 
 	App = Config{
