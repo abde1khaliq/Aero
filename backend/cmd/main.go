@@ -6,7 +6,8 @@ import (
 
 	"github.com/abde1khaliq/aero/config"
 	db "github.com/abde1khaliq/aero/internal/database"
-	"github.com/gin-gonic/gin"
+	"github.com/abde1khaliq/aero/internal/database/sqlc"
+	"github.com/abde1khaliq/aero/internal/router"
 )
 
 func main() {
@@ -20,7 +21,9 @@ func main() {
 	}
 	defer pool.Close()
 
-	router := gin.Default()
+	queries := sqlc.New(pool)
+
+	router := router.RouterSetup(queries)
 
 	if err := router.Run(":" + config.App.Port); err != nil {
 		log.Fatalf("Failed to run server: %v", err)
