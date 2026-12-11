@@ -7,8 +7,8 @@ import (
 )
 
 func UserRouter(router *gin.RouterGroup, q *sqlc.Queries) {
-	router.Group("/users")
+	users := router.Group("/users")
 	{
-		router.POST("/users", services.CreateUser(q))
+		users.POST("/", services.CreateUser(q))
 	}
 }
