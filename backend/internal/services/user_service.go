@@ -3,9 +3,9 @@ package services
 import (
 	"errors"
 	"net/http"
-	"net/mail"
 
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
+	utils "github.com/abde1khaliq/aero/internal/libs"
 	"github.com/abde1khaliq/aero/internal/security"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -15,11 +15,6 @@ type registerRequest struct {
 	Username string `json:"username" binding:"required"`
 	Email    string `json:"email" binding:"required"`
 	Password string `json:"password" binding:"required"`
-}
-
-func isValidEmail(email string) bool {
-	addr, err := mail.ParseAddress(email)
-	return err == nil && addr.Address == email
 }
 
 func CreateUser(q *sqlc.Queries) gin.HandlerFunc {
@@ -47,7 +42,7 @@ func CreateUser(q *sqlc.Queries) gin.HandlerFunc {
 			return
 		}
 
-		if !isValidEmail(payload.Email) {
+		if !utils.IsValidEmail(payload.Email) {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Email format is incorrect."})
 			return
 		}
