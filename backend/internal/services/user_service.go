@@ -5,8 +5,8 @@ import (
 	"net/http"
 
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
-	utils "github.com/abde1khaliq/aero/internal/libs"
 	"github.com/abde1khaliq/aero/internal/security"
+	utils "github.com/abde1khaliq/aero/internal/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgconn"
 )
