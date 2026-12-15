@@ -1,6 +1,7 @@
 package services
 
 import (
+	"errors"
 	"log"
 	"net/http"
 	"strconv"
@@ -10,6 +11,7 @@ import (
 	"github.com/abde1khaliq/aero/internal/security"
 	"github.com/abde1khaliq/aero/internal/types"
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
 )
 
 func AuthenticateUser(q *sqlc.Queries, maker *security.Maker) gin.HandlerFunc {
@@ -20,14 +22,21 @@ func AuthenticateUser(q *sqlc.Queries, maker *security.Maker) gin.HandlerFunc {
 			return
 		}
 
+		invalid := gin.H{"error": "incorrect email or password"}
+
 		user, err := q.GetUserByEmail(ctx.Request.Context(), req.Email)
 		if err != nil {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Incorrect email."})
+			if errors.Is(err, pgx.ErrNoRows) {
+				ctx.JSON(http.StatusUnauthorized, invalid)
+				return
+			}
+			log.Printf("get user by email: %v", err)
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
 			return
 		}
 
 		if !security.CheckPassword(req.Password, user.Password) {
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "incorrect email or password"})
+			ctx.JSON(http.StatusUnauthorized, invalid)
 			return
 		}
 
@@ -38,8 +47,6 @@ func AuthenticateUser(q *sqlc.Queries, maker *security.Maker) gin.HandlerFunc {
 			return
 		}
 
-		ctx.JSON(http.StatusOK, gin.H{
-			"access_token": accessToken,
-		})
+		ctx.JSON(http.StatusOK, gin.H{"access_token": accessToken})
 	}
 }
