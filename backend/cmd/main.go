@@ -8,12 +8,18 @@ import (
 	db "github.com/abde1khaliq/aero/internal/database"
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
 	"github.com/abde1khaliq/aero/internal/router"
+	"github.com/abde1khaliq/aero/internal/security"
 )
 
 func main() {
 	config.Load()
 
 	ctx := context.Background()
+
+	maker, err := security.NewJWTMaker([]byte(config.App.JWTSecret), "Aero")
+	if err != nil {
+		log.Fatalf("JWT maker error: %v", err)
+	}
 
 	pool, err := db.NewPool(ctx, config.App.DBUrl)
 	if err != nil {
@@ -23,9 +29,9 @@ func main() {
 
 	queries := sqlc.New(pool)
 
-	router := router.RouterSetup(queries)
+	r := router.RouterSetup(queries, maker)
 
-	if err := router.Run(":" + config.App.Port); err != nil {
+	if err := r.Run(":" + config.App.Port); err != nil {
 		log.Fatalf("Failed to run server: %v", err)
 	}
 }

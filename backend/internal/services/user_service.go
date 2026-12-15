@@ -2,54 +2,62 @@ package services
 
 import (
 	"errors"
+	"log"
 	"net/http"
 
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
 	"github.com/abde1khaliq/aero/internal/security"
+	"github.com/abde1khaliq/aero/internal/types"
 	utils "github.com/abde1khaliq/aero/internal/utils"
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-type registerRequest struct {
-	Username string `json:"username" binding:"required"`
-	Email    string `json:"email" binding:"required"`
-	Password string `json:"password" binding:"required"`
-}
-
 func CreateUser(q *sqlc.Queries) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
-		var payload registerRequest
+		var req types.RegisterRequest
 
-		if err := ctx.ShouldBindJSON(&payload); err != nil {
+		if err := ctx.ShouldBindJSON(&req); err != nil {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Incorrect email or password."})
 			return
 		}
 
-		hash, err := security.HashPassword(payload.Password)
+		hash, err := security.HashPassword(req.Password)
 		if err != nil {
 			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create a user, try again another time."})
 			return
 		}
 
-		if len(payload.Username) < 8 {
+		if len(req.Username) < 8 {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Username has to be a minimum of 8 characters."})
 			return
 		}
 
-		if len(payload.Password) < 8 {
+		if len(req.Password) < 8 {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Password has to be a minimum of 8 characters."})
 			return
 		}
 
-		if !utils.IsValidEmail(payload.Email) {
+		if !utils.IsValidEmail(req.Email) {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Email format is incorrect."})
 			return
 		}
 
+		_, err = q.GetUserByEmail(ctx.Request.Context(), req.Email)
+		if err == nil {
+			ctx.JSON(http.StatusConflict, gin.H{"error": "email already registered"})
+			return
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			log.Printf("get user by email: %v", err)
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
+			return
+		}
+
 		user, err := q.CreateUser(ctx.Request.Context(), sqlc.CreateUserParams{
-			Username: payload.Username,
-			Email:    payload.Email,
+			Username: req.Username,
+			Email:    req.Email,
 			Password: string(hash),
 		})
 		if err != nil {

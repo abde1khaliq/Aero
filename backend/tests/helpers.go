@@ -10,6 +10,7 @@ import (
 	db "github.com/abde1khaliq/aero/internal/database"
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
 	"github.com/abde1khaliq/aero/internal/router"
+	"github.com/abde1khaliq/aero/internal/security"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -24,13 +25,15 @@ func NewTestApp(t *testing.T) *TestApp {
 	gin.SetMode(gin.TestMode)
 	ctx := context.Background()
 
+	maker, err := security.NewJWTMaker([]byte("1DW90KA8DJ93J923J723H7SZCDWA"), "Aero")
+
 	pool, err := db.NewPool(ctx, "postgresql://postgres:zARrUaKBHxmCcFUIPlcJxpYXvjHfGDPG@altaria.proxy.rlwy.net:24677/railway")
 	if err != nil {
 		t.Fatalf("Database connection failed %v", err.Error())
 	}
 
 	return &TestApp{
-		Router: router.RouterSetup(sqlc.New(pool)),
+		Router: router.RouterSetup(sqlc.New(pool), maker),
 		Pool:   pool,
 	}
 }

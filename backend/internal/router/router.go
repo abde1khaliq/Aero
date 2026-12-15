@@ -3,11 +3,12 @@ package router
 import (
 	"github.com/abde1khaliq/aero/internal/api"
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
+	"github.com/abde1khaliq/aero/internal/security"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
-func RouterSetup(q *sqlc.Queries) *gin.Engine {
+func RouterSetup(q *sqlc.Queries, maker *security.Maker) *gin.Engine {
 	conf := cors.DefaultConfig()
 	conf.AllowOrigins = []string{"http://localhost:3000"}
 	conf.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
@@ -16,6 +17,9 @@ func RouterSetup(q *sqlc.Queries) *gin.Engine {
 
 	router := gin.Default()
 	router.Use(cors.New(conf))
+
+	authGroup := router.Group("/auth")
+	api.AuthenticationRouter(authGroup, q, maker)
 
 	apiGroup := router.Group("/api/v1")
 	api.UserRouter(apiGroup, q)
