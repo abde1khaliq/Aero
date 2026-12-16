@@ -22,7 +22,7 @@ func RouterSetup(q *sqlc.Queries, maker *security.Maker) *gin.Engine {
 	api.AuthenticationRouter(authGroup, q, maker)
 
 	apiGroup := router.Group("/api/v1")
-	api.UserRouter(apiGroup, q)
+	api.UserRouter(apiGroup, q, maker)
 
 	return router
 }

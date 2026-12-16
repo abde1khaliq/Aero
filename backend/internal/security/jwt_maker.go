@@ -1,18 +1,14 @@
 package security
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
+	"github.com/abde1khaliq/aero/internal/types"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 )
-
-type UserClaims struct {
-	UserID string
-	Email  string
-	jwt.RegisteredClaims
-}
 
 type Maker struct {
 	secret []byte
@@ -26,9 +22,9 @@ func NewJWTMaker(secret []byte, issuer string) (*Maker, error) {
 	return &Maker{secret: secret, issuer: issuer}, nil
 }
 
-func (m *Maker) Create(userID string, email string, ttl time.Duration) (string, *UserClaims, error) {
+func (m *Maker) Create(userID string, email string, ttl time.Duration) (string, *types.UserClaims, error) {
 	now := time.Now()
-	claims := &UserClaims{
+	claims := &types.UserClaims{
 		UserID: userID,
 		Email:  email,
 		RegisteredClaims: jwt.RegisteredClaims{
@@ -42,4 +38,24 @@ func (m *Maker) Create(userID string, email string, ttl time.Duration) (string, 
 	}
 	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(m.secret)
 	return signed, claims, err
+}
+
+func (m *Maker) Verify(tokenStr string) (*types.UserClaims, error) {
+	claims := &types.UserClaims{}
+
+	_, err := jwt.ParseWithClaims(
+		tokenStr, claims,
+		func(*jwt.Token) (any, error) { return m.secret, nil },
+		jwt.WithValidMethods([]string{"HS256"}),
+		jwt.WithIssuer(m.issuer),
+		jwt.WithExpirationRequired(),
+	)
+	if err != nil {
+		if errors.Is(err, jwt.ErrTokenExpired) {
+			return nil, errors.New("expired token")
+		}
+		return nil, errors.New("invalid token")
+	}
+
+	return claims, nil
 }
