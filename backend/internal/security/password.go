@@ -1,12 +1,14 @@
 package security
 
-import "golang.org/x/crypto/bcrypt"
+import (
+	"github.com/alexedwards/argon2id"
+)
 
 func HashPassword(password string) (string, error) {
-	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	bytes, err := argon2id.CreateHash(password, argon2id.DefaultParams)
 	return string(bytes), err
 }
 
-func CheckPassword(password, hash string) bool {
-	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
+func CheckPassword(password, hash string) (bool, error) {
+	return argon2id.ComparePasswordAndHash(password, hash)
 }

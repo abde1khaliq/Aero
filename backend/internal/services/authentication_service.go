@@ -35,7 +35,13 @@ func AuthenticateUser(q *sqlc.Queries, maker *security.Maker) gin.HandlerFunc {
 			return
 		}
 
-		if !security.CheckPassword(req.Password, user.Password) {
+		match, err := security.CheckPassword(req.Password, user.Password)
+
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "authentication failed, try again later."})
+		}
+
+		if !match {
 			ctx.JSON(http.StatusUnauthorized, invalid)
 			return
 		}
