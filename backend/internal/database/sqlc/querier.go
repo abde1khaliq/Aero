@@ -13,6 +13,7 @@ type Querier interface {
 	DeleteUser(ctx context.Context, id int32) error
 	DeleteUserByEmail(ctx context.Context, email string) error
 	GetUserByEmail(ctx context.Context, email string) (User, error)
+	UploadImage(ctx context.Context, arg UploadImageParams) (Image, error)
 }
 
 var _ Querier = (*Queries)(nil)

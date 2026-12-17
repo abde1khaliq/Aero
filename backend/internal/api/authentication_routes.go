@@ -7,9 +7,9 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func AuthenticationRouter(router *gin.RouterGroup, q *sqlc.Queries, maker *security.Maker) {
-	authentication := router.Group("/")
+func AuthenticationRouter(r *gin.RouterGroup, q *sqlc.Queries, maker *security.Maker) {
+	router := r.Group("/")
 	{
-		authentication.POST("/jwt/create", services.AuthenticateUser(q, maker))
+		router.POST("/jwt/create", services.AuthenticateUser(q, maker))
 	}
 }

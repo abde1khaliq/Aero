@@ -7,9 +7,9 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func UserRouter(router *gin.RouterGroup, q *sqlc.Queries, maker *security.Maker) {
-	users := router.Group("/users")
+func UserRouter(r *gin.RouterGroup, q *sqlc.Queries, maker *security.Maker) {
+	router := r.Group("/users")
 	{
-		users.POST("/", services.CreateUser(q))
+		router.POST("/", services.CreateUser(q))
 	}
 }

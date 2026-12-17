@@ -22,7 +22,7 @@ func NewJWTMaker(secret []byte, issuer string) (*Maker, error) {
 	return &Maker{secret: secret, issuer: issuer}, nil
 }
 
-func (m *Maker) Create(userID string, email string, ttl time.Duration) (string, *types.UserClaims, error) {
+func (m *Maker) Create(userID int32, email string, ttl time.Duration) (string, *types.UserClaims, error) {
 	now := time.Now()
 	claims := &types.UserClaims{
 		UserID: userID,
@@ -30,7 +30,6 @@ func (m *Maker) Create(userID string, email string, ttl time.Duration) (string, 
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        uuid.NewString(),
 			Issuer:    m.issuer,
-			Subject:   userID,
 			IssuedAt:  jwt.NewNumericDate(now),
 			NotBefore: jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),

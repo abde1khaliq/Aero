@@ -19,10 +19,14 @@ func RouterSetup(q *sqlc.Queries, maker *security.Maker) *gin.Engine {
 	router.Use(cors.New(conf))
 
 	authGroup := router.Group("/auth")
-	api.AuthenticationRouter(authGroup, q, maker)
+	{
+		api.AuthenticationRouter(authGroup, q, maker)
+	}
 
 	apiGroup := router.Group("/api/v1")
-	api.UserRouter(apiGroup, q, maker)
+	{
+		api.UserRouter(apiGroup, q, maker)
+	}
 
 	return router
 }

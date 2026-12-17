@@ -4,7 +4,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"strconv"
 	"time"
 
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
@@ -46,7 +45,7 @@ func AuthenticateUser(q *sqlc.Queries, maker *security.Maker) gin.HandlerFunc {
 			return
 		}
 
-		accessToken, _, err := maker.Create(strconv.Itoa(int(user.ID)), user.Email, 15*time.Minute)
+		accessToken, _, err := maker.Create(user.ID, user.Email, 15*time.Minute)
 		if err != nil {
 			log.Printf("create token: %v", err)
 			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
