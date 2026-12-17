@@ -8,13 +8,6 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type Image struct {
-	ID        int32            `json:"id"`
-	ImageUrl  string           `json:"image_url"`
-	CreatedAt pgtype.Timestamp `json:"created_at"`
-	UserID    int32            `json:"user_id"`
-}
-
 type User struct {
 	ID        int32            `json:"id"`
 	Username  string           `json:"username"`
