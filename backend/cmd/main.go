@@ -9,10 +9,16 @@ import (
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
 	"github.com/abde1khaliq/aero/internal/router"
 	"github.com/abde1khaliq/aero/internal/security"
+	"github.com/abde1khaliq/aero/internal/utils"
 )
 
 func main() {
 	config.Load()
+
+	err := utils.CreateDir("uploads")
+	if err != nil {
+		log.Fatalf("Error occured during directory creation.")
+	}
 
 	ctx := context.Background()
 
