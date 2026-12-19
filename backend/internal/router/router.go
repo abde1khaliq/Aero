@@ -8,7 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func RouterSetup(q *sqlc.Queries, maker *security.Maker) *gin.Engine {
+func RouterSetup(q *sqlc.Queries, maker *security.Maker, dir string) *gin.Engine {
 	conf := cors.DefaultConfig()
 	conf.AllowOrigins = []string{"http://localhost:3000"}
 	conf.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
@@ -26,6 +26,7 @@ func RouterSetup(q *sqlc.Queries, maker *security.Maker) *gin.Engine {
 	apiGroup := router.Group("/api/v1")
 	{
 		api.UserRouter(apiGroup, q, maker)
+		api.ImageRouter(apiGroup, q, maker, dir)
 	}
 
 	return router

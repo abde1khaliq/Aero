@@ -9,6 +9,7 @@ import (
 )
 
 type Querier interface {
+	CreateImage(ctx context.Context, arg CreateImageParams) (Image, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteUser(ctx context.Context, id int32) error
 	DeleteUserByEmail(ctx context.Context, email string) error

@@ -25,6 +25,9 @@ type TestApp struct {
 
 func NewTestApp(t *testing.T) *TestApp {
 	t.Helper()
+
+	uploadDir := t.TempDir()
+
 	gin.SetMode(gin.TestMode)
 	ctx := context.Background()
 
@@ -38,7 +41,7 @@ func NewTestApp(t *testing.T) *TestApp {
 	}
 
 	return &TestApp{
-		Router: router.RouterSetup(sqlc.New(pool), maker),
+		Router: router.RouterSetup(sqlc.New(pool), maker, uploadDir),
 		Pool:   pool,
 	}
 }

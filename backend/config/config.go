@@ -12,6 +12,7 @@ type Config struct {
 	JWTSecret        string
 	JWTRefreshSecret string
 	DBUrl            string
+	StoragePath      string
 }
 
 var App Config
@@ -27,6 +28,7 @@ func Load() {
 		JWTSecret:        getEnv("JWT_SECRET", ""),
 		JWTRefreshSecret: getEnv("JWT_REFRESH_SECRET", ""),
 		DBUrl:            getEnv("DBUrl", ""),
+		StoragePath:      getEnv("STORAGE_PATH", ""),
 	}
 }
 
