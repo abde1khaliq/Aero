@@ -5,3 +5,6 @@ dev:
 
 test:
 	gotestsum --format testname ./...
+
+make sqlcg:
+	sqlc generate

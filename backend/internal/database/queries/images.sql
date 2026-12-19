@@ -2,3 +2,6 @@
 INSERT INTO images (storage_key, user_id)
 VALUES ($1, $2)
 RETURNING *;
+
+-- name: GetImageByIDAndUser :one
+SELECT * FROM images WHERE id = $1 AND user_id = $2;

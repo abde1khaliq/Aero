@@ -5,6 +5,8 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"path/filepath"
+	"strconv"
 
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
 	"github.com/abde1khaliq/aero/internal/middleware"
@@ -75,5 +77,22 @@ func UploadImage(q *sqlc.Queries, uploadDir string) gin.HandlerFunc {
 		}
 
 		ctx.JSON(http.StatusCreated, image)
+	}
+}
+
+func GetImage(q *sqlc.Queries, uploadDir string) gin.HandlerFunc {
+	return func(ctx *gin.Context) {
+		userID := middleware.UserID(ctx)
+		image_id, err := strconv.ParseInt(ctx.Param("id"), 10, 64)
+
+		image, err := q.GetImageByIDAndUser(ctx.Request.Context(), sqlc.GetImageByIDAndUserParams{
+			ID:     int32(image_id),
+			UserID: userID,
+		})
+		if err != nil {
+			ctx.JSON(http.StatusNotFound, gin.H{"error": "image not found."})
+		}
+
+		ctx.File(filepath.Join(uploadDir, image.StorageKey))
 	}
 }

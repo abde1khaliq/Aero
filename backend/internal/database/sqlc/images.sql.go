@@ -26,3 +26,19 @@ func (q *Queries) CreateImage(ctx context.Context, arg CreateImageParams) (Image
 	err := row.Scan(&i.ID, &i.StorageKey, &i.UserID)
 	return i, err
 }
+
+const getImageByIDAndUser = `-- name: GetImageByIDAndUser :one
+SELECT id, storage_key, user_id FROM images WHERE id = $1 AND user_id = $2
+`
+
+type GetImageByIDAndUserParams struct {
+	ID     int32 `json:"id"`
+	UserID int32 `json:"user_id"`
+}
+
+func (q *Queries) GetImageByIDAndUser(ctx context.Context, arg GetImageByIDAndUserParams) (Image, error) {
+	row := q.db.QueryRow(ctx, getImageByIDAndUser, arg.ID, arg.UserID)
+	var i Image
+	err := row.Scan(&i.ID, &i.StorageKey, &i.UserID)
+	return i, err
+}

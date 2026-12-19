@@ -13,6 +13,7 @@ type Querier interface {
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteUser(ctx context.Context, id int32) error
 	DeleteUserByEmail(ctx context.Context, email string) error
+	GetImageByIDAndUser(ctx context.Context, arg GetImageByIDAndUserParams) (Image, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 }
 
