@@ -42,3 +42,27 @@ func (q *Queries) GetImageByIDAndUser(ctx context.Context, arg GetImageByIDAndUs
 	err := row.Scan(&i.ID, &i.StorageKey, &i.UserID)
 	return i, err
 }
+
+const getImagesForUser = `-- name: GetImagesForUser :many
+SELECT id, storage_key, user_id FROM images WHERE user_id = $1
+`
+
+func (q *Queries) GetImagesForUser(ctx context.Context, userID int32) ([]Image, error) {
+	rows, err := q.db.Query(ctx, getImagesForUser, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Image
+	for rows.Next() {
+		var i Image
+		if err := rows.Scan(&i.ID, &i.StorageKey, &i.UserID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

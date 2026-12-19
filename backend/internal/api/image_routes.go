@@ -13,6 +13,7 @@ func ImageRouter(r *gin.RouterGroup, q *sqlc.Queries, maker *security.Maker, dir
 	router.Use(middleware.RequireAuthentication(maker))
 	{
 		router.POST("/", services.UploadImage(q, dir))
+		router.GET("/", services.GetUserImages(q))
 		router.GET("/:id", services.GetImage(q, dir))
 	}
 }

@@ -3,12 +3,14 @@ package services
 import (
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"path/filepath"
 	"strconv"
 
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
+	"github.com/abde1khaliq/aero/internal/dto"
 	"github.com/abde1khaliq/aero/internal/middleware"
 	"github.com/abde1khaliq/aero/internal/utils"
 	"github.com/gin-gonic/gin"
@@ -94,5 +96,26 @@ func GetImage(q *sqlc.Queries, uploadDir string) gin.HandlerFunc {
 		}
 
 		ctx.File(filepath.Join(uploadDir, image.StorageKey))
+	}
+}
+
+func GetUserImages(q *sqlc.Queries) gin.HandlerFunc {
+	return func(ctx *gin.Context) {
+		userID := middleware.UserID(ctx)
+
+		rows, err := q.GetImagesForUser(ctx.Request.Context(), userID)
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "an error has occured while fetching images."})
+		}
+
+		images := make([]dto.ImageDTO, 0, len(rows))
+		for _, r := range rows {
+			images = append(images, dto.ImageDTO{
+				ID:  r.ID,
+				URL: fmt.Sprintf("/api/v1/images/%d", r.ID),
+			})
+		}
+
+		ctx.JSON(http.StatusOK, images)
 	}
 }
