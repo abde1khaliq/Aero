@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestAuthenticateUserWithValidData(t *testing.T) {
+func TestAuthenticateUser_WithValidData(t *testing.T) {
 	app := NewTestApp(t)
 	u := app.CreateTestUser(t)
 
@@ -21,7 +21,7 @@ func TestAuthenticateUserWithValidData(t *testing.T) {
 	}
 }
 
-func TestAuthenticateUserWithInvalidEmailOrPassword(t *testing.T) {
+func TestAuthenticateUser_WithInvalidEmailOrPassword(t *testing.T) {
 	app := NewTestApp(t)
 	_ = app.CreateTestUser(t)
 
@@ -36,7 +36,7 @@ func TestAuthenticateUserWithInvalidEmailOrPassword(t *testing.T) {
 	}
 }
 
-func TestAuthenticateUserWithInvalidData(t *testing.T) {
+func TestAuthenticateUser_WithInvalidData(t *testing.T) {
 	app := NewTestApp(t)
 	u := app.CreateTestUser(t)
 

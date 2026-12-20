@@ -1,10 +1,11 @@
-.PHONY: dev test
+.PHONY: dev test sqlcg
 
 dev:
 	go run ./cmd
 
 test:
-	gotestsum --format testname ./...
+	go vet ./...
+	go test -race -cover ./...
 
-make sqlcg:
+sqlcg:
 	sqlc generate

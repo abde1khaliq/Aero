@@ -9,7 +9,7 @@ import (
 	"github.com/abde1khaliq/aero/internal/database/sqlc"
 )
 
-func TestUserRegistrationWithValidData(t *testing.T) {
+func TestUserRegistration_WithValidData(t *testing.T) {
 	app := NewTestApp(t)
 	q := sqlc.New(app.Pool)
 
@@ -33,7 +33,7 @@ func TestUserRegistrationWithValidData(t *testing.T) {
 	}
 }
 
-func TestUserRegistrationWithInvalidData(t *testing.T) {
+func TestUserRegistration_WithInvalidData(t *testing.T) {
 	app := NewTestApp(t)
 
 	body, err := json.Marshal(map[string]string{
@@ -42,7 +42,7 @@ func TestUserRegistrationWithInvalidData(t *testing.T) {
 		"password": "",
 	})
 	if err != nil {
-		t.Fatalf("An error occured in TestUserRegistrationWithInvalidData unit test.")
+		t.Fatalf("An error occured in TestUserRegistration_WithInvalidData unit test.")
 	}
 
 	res := app.MakeRequest(t, http.MethodPost, "/api/v1/users/", body)
@@ -52,7 +52,7 @@ func TestUserRegistrationWithInvalidData(t *testing.T) {
 	}
 }
 
-func TestUserRegistrationWithInvalidEmail(t *testing.T) {
+func TestUserRegistration_WithInvalidEmail(t *testing.T) {
 	app := NewTestApp(t)
 
 	body, err := json.Marshal(map[string]string{
@@ -61,7 +61,7 @@ func TestUserRegistrationWithInvalidEmail(t *testing.T) {
 		"password": "testuserpassword",
 	})
 	if err != nil {
-		t.Fatalf("An error occured in TestUserRegistrationWithInvalidData unit test.")
+		t.Fatalf("An error occured in TestUserRegistration_WithInvalidData unit test.")
 	}
 
 	res := app.MakeRequest(t, http.MethodPost, "/api/v1/users/", body)
@@ -71,7 +71,7 @@ func TestUserRegistrationWithInvalidEmail(t *testing.T) {
 	}
 }
 
-func TestUserRegistrationWithInvalidPassword(t *testing.T) {
+func TestUserRegistration_WithInvalidPassword(t *testing.T) {
 	app := NewTestApp(t)
 
 	body, err := json.Marshal(map[string]string{
@@ -80,7 +80,7 @@ func TestUserRegistrationWithInvalidPassword(t *testing.T) {
 		"password": "lol",
 	})
 	if err != nil {
-		t.Fatalf("An error occured in TestUserRegistrationWithInvalidData unit test.")
+		t.Fatalf("An error occured in TestUserRegistration_WithInvalidData unit test.")
 	}
 
 	res := app.MakeRequest(t, http.MethodPost, "/api/v1/users/", body)
@@ -90,7 +90,7 @@ func TestUserRegistrationWithInvalidPassword(t *testing.T) {
 	}
 }
 
-func TestUserRegistrationWithInvalidUsername(t *testing.T) {
+func TestUserRegistration_WithInvalidUsername(t *testing.T) {
 	app := NewTestApp(t)
 
 	body, err := json.Marshal(map[string]string{
@@ -99,7 +99,7 @@ func TestUserRegistrationWithInvalidUsername(t *testing.T) {
 		"password": "testuserpassword",
 	})
 	if err != nil {
-		t.Fatalf("An error occured in TestUserRegistrationWithInvalidData unit test.")
+		t.Fatalf("An error occured in TestUserRegistration_WithInvalidData unit test.")
 	}
 
 	res := app.MakeRequest(t, http.MethodPost, "/api/v1/users/", body)

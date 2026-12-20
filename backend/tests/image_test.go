@@ -10,7 +10,7 @@ var tinyPNG = []byte{
 	0, 0, 0, 0x0D, 'I', 'H', 'D', 'R', 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0,
 }
 
-func TestUserUploadValidImage(t *testing.T) {
+func TestUserUploadImage_WithValidImage(t *testing.T) {
 	app := NewTestApp(t)
 	u := app.CreateAuthenticatedUser(t)
 
@@ -22,7 +22,7 @@ func TestUserUploadValidImage(t *testing.T) {
 	}
 }
 
-func TestUploadImageInvalidContent(t *testing.T) {
+func TestUserUploadImage_WithInvalidContent(t *testing.T) {
 	app := NewTestApp(t)
 	u := app.CreateAuthenticatedUser(t)
 
@@ -34,7 +34,7 @@ func TestUploadImageInvalidContent(t *testing.T) {
 	}
 }
 
-func TestUploadImageWrongFieldName(t *testing.T) {
+func TestUserUploadImage_WithWrongFieldName(t *testing.T) {
 	app := NewTestApp(t)
 	u := app.CreateAuthenticatedUser(t)
 
