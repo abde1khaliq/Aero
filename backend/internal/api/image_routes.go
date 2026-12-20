@@ -15,5 +15,6 @@ func ImageRouter(r *gin.RouterGroup, q *sqlc.Queries, maker *security.Maker, dir
 		router.POST("", services.UploadImage(q, dir))
 		router.GET("", services.GetUserImages(q))
 		router.GET("/:id", services.GetImage(q, dir))
+		router.DELETE("/:id", services.DeleteImage(q, dir))
 	}
 }

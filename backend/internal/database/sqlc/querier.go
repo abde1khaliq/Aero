@@ -11,6 +11,7 @@ import (
 type Querier interface {
 	CreateImage(ctx context.Context, arg CreateImageParams) (Image, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	DeleteImageByIDAndUser(ctx context.Context, arg DeleteImageByIDAndUserParams) (string, error)
 	DeleteUser(ctx context.Context, id int32) error
 	DeleteUserByEmail(ctx context.Context, email string) error
 	GetImageByIDAndUser(ctx context.Context, arg GetImageByIDAndUserParams) (Image, error)

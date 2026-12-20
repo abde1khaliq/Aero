@@ -27,6 +27,24 @@ func (q *Queries) CreateImage(ctx context.Context, arg CreateImageParams) (Image
 	return i, err
 }
 
+const deleteImageByIDAndUser = `-- name: DeleteImageByIDAndUser :one
+DELETE FROM images
+WHERE id = $1 AND user_id = $2
+RETURNING storage_key
+`
+
+type DeleteImageByIDAndUserParams struct {
+	ID     int32 `json:"id"`
+	UserID int32 `json:"user_id"`
+}
+
+func (q *Queries) DeleteImageByIDAndUser(ctx context.Context, arg DeleteImageByIDAndUserParams) (string, error) {
+	row := q.db.QueryRow(ctx, deleteImageByIDAndUser, arg.ID, arg.UserID)
+	var storage_key string
+	err := row.Scan(&storage_key)
+	return storage_key, err
+}
+
 const getImageByIDAndUser = `-- name: GetImageByIDAndUser :one
 SELECT id, storage_key, user_id FROM images WHERE id = $1 AND user_id = $2
 `

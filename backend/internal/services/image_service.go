@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strconv"
 
@@ -14,6 +16,7 @@ import (
 	"github.com/abde1khaliq/aero/internal/types"
 	"github.com/abde1khaliq/aero/internal/utils"
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
 )
 
 const maxUpload = 10 << 20
@@ -117,5 +120,34 @@ func GetUserImages(q *sqlc.Queries) gin.HandlerFunc {
 		}
 
 		ctx.JSON(http.StatusOK, images)
+	}
+}
+
+func DeleteImage(q *sqlc.Queries, uploadDir string) gin.HandlerFunc {
+	return func(ctx *gin.Context) {
+		id, err := strconv.ParseInt(ctx.Param("id"), 10, 32)
+		if err != nil {
+			ctx.AbortWithStatus(http.StatusNotFound)
+			return
+		}
+
+		key, err := q.DeleteImageByIDAndUser(ctx.Request.Context(), sqlc.DeleteImageByIDAndUserParams{
+			ID:     int32(id),
+			UserID: middleware.UserID(ctx),
+		})
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				ctx.AbortWithStatus(http.StatusNotFound)
+				return
+			}
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "could not delete image"})
+			return
+		}
+
+		if err := utils.RemoveImage(uploadDir, key); err != nil && !errors.Is(err, os.ErrNotExist) {
+			log.Printf("remove image file %q: %v", key, err)
+		}
+
+		ctx.Status(http.StatusNoContent)
 	}
 }
