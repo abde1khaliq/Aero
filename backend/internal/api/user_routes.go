@@ -10,6 +10,6 @@ import (
 func UserRouter(r *gin.RouterGroup, q *sqlc.Queries, maker *security.Maker) {
 	router := r.Group("/users")
 	{
-		router.POST("/", services.CreateUser(q))
+		router.POST("", services.CreateUser(q))
 	}
 }

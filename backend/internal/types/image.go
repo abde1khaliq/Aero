@@ -1,6 +1,6 @@
-package dto
+package types
 
-type ImageDTO struct {
+type Image struct {
 	ID  int32  `json:"id"`
 	URL string `json:"image_url"`
 }
