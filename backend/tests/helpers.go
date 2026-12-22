@@ -37,7 +37,7 @@ func NewTestApp(t *testing.T) *TestApp {
 	if err != nil {
 		t.Fatalf("create jwt maker: %v", err)
 	}
-	pool, err := db.NewPool(ctx, "postgresql://postgres:zARrUaKBHxmCcFUIPlcJxpYXvjHfGDPG@altaria.proxy.rlwy.net:24677/railway")
+	pool, err := db.NewPool(ctx, "")
 	if err != nil {
 		t.Fatalf("Database connection failed %v", err.Error())
 	}
