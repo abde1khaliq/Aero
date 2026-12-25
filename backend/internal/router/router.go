@@ -10,7 +10,7 @@ import (
 
 func RouterSetup(q *sqlc.Queries, maker *security.Maker, dir string) *gin.Engine {
 	conf := cors.DefaultConfig()
-	conf.AllowOrigins = []string{"http://localhost:3000"}
+	conf.AllowOrigins = []string{"*"}
 	conf.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 	conf.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization"}
 	conf.AllowCredentials = true
